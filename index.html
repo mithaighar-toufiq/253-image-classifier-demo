@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>253 Image Classifier Demo - AI</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="logo" aria-hidden="true">
+    <svg viewBox="0 0 64 64" width="56" height="56"><rect x="2" y="2" width="60" height="60" rx="8" fill="#101a14"/><rect x="12" y="12" width="17" height="17" fill="#a3e635"/><rect x="35" y="12" width="17" height="17" fill="#164e2e"/><rect x="12" y="35" width="17" height="17" fill="#3f6212"/><rect x="35" y="35" width="17" height="17" fill="#facc15"/><circle cx="43" cy="43" r="5" fill="#101a14"/></svg>
+  </div>
+  <div>
+    <p class="kicker">Project 253 - AI</p>
+    <h1>Image Classifier Demo</h1>
+    <p class="sub">Upload a photo, draw a scene, or load a built-in sample, then classify it from its colors and edges.</p>
+  </div>
+</header>
+<main>
+  <section class="notice">
+    <strong>Honest label:</strong> this is a demo heuristic, not a real neural network and not deep learning. It extracts simple canvas features (average color, brightness, saturation, color ratios, edge density) and runs a k-nearest-neighbours vote against 24 hand-made sample feature vectors. It cannot recognize objects, people or text, it makes no accuracy claim, and the percentages shown are only relative match shares between categories. Everything runs locally; your image is never uploaded.
+  </section>
+
+  <section class="layout">
+    <div class="card">
+      <h2>1. Get an image</h2>
+      <div class="row">
+        <label class="btn ghost fileBtn">Upload image
+          <input type="file" id="fileInput" accept="image/*" hidden>
+        </label>
+        <span id="fileName" class="muted">No file chosen. PNG or JPG, up to 8 MB.</span>
+      </div>
+      <p class="fieldLabel">Or load a built-in sample scene (drawn with code, no image files):</p>
+      <div class="samples" id="sampleBtns"></div>
+      <div class="canvasWrap">
+        <canvas id="stage" width="480" height="360"></canvas>
+        <p id="canvasHint" class="canvasHint">Canvas is empty. Upload, pick a sample, or draw below.</p>
+      </div>
+      <h3>Draw on the canvas</h3>
+      <div class="row tools">
+        <label>Brush color <input type="color" id="brushColor" value="#228b22"></label>
+        <label>Brush size <input type="range" id="brushSize" min="2" max="60" value="18"> <span id="brushSizeVal">18</span></label>
+        <button type="button" id="btnFill" class="btn ghost small">Fill canvas with color</button>
+        <button type="button" id="btnClear" class="btn ghost small">Clear canvas</button>
+      </div>
+      <p class="muted">Drag on the canvas to paint. Try filling it green, blue or orange and see how the label changes.</p>
+      <div class="row">
+        <label>Neighbours (k)
+          <select id="kSelect">
+            <option value="1">1</option>
+            <option value="3" selected>3</option>
+            <option value="5">5</option>
+            <option value="7">7</option>
+          </select>
+        </label>
+        <span class="spacer"></span>
+        <button type="button" id="btnClassify" class="btn primary">2. Classify image</button>
+      </div>
+      <p id="errorMsg" class="error" role="alert" hidden></p>
+    </div>
+
+    <div class="card" id="resultCard">
+      <h2>3. Result</h2>
+      <p id="resultEmpty" class="muted">No classification yet. Load an image and press Classify.</p>
+      <div id="resultBody" hidden>
+        <p class="verdictLabel">Best matching category</p>
+        <p id="verdict" class="verdict">-</p>
+        <p id="verdictNote" class="muted"></p>
+        <h3>Category match shares (relative, not accuracy)</h3>
+        <div id="rankBars"></div>
+        <h3>Extracted features</h3>
+        <div id="featureBars"></div>
+        <h3>Color histogram (8 bins per channel)</h3>
+        <div id="histogram"></div>
+        <h3>Nearest sample vectors</h3>
+        <div class="tableWrap">
+          <table>
+            <thead><tr><th>Sample</th><th>Category</th><th>Distance</th></tr></thead>
+            <tbody id="neighborBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row">
+      <h2 class="noMargin">Classification history</h2>
+      <span class="spacer"></span>
+      <button type="button" id="btnClearHistory" class="btn ghost small">Clear history</button>
+    </div>
+    <p class="muted">Only the label, source and time are stored in this browser. Images themselves are never stored.</p>
+    <ul id="historyList" class="historyList"></ul>
+    <p id="historyEmpty" class="muted">No classifications yet.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li>Feature extraction: every pixel of the canvas is scanned once. The code computes mean red, green and blue, brightness, average saturation, the share of warm, green-dominant and blue-dominant pixels, the share of very dark and very bright pixels, and edge density (how often neighbouring pixels differ sharply).</li>
+      <li>That gives an 11-number feature vector describing the image in very broad strokes. Shape, objects and meaning are completely lost, which is the main limit of this demo.</li>
+      <li>k-nearest neighbours: the vector is compared with 24 embedded sample vectors (3 per category across 8 categories). The k closest samples vote, weighted by closeness.</li>
+      <li>The winning category and the relative vote shares are shown. A high share only means the colors look more like that category than the others; it is not a measured accuracy and a green wall will be labelled forest.</li>
+    </ol>
+  </section>
+</main>
+<footer>Built by MITHAIGHAR TOUFIQ</footer>
+<script src="script.js"></script>
+</body>
+</html>
